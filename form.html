@@ -108,6 +108,27 @@
     font-weight: bold;
     text-align: center;
   }
+  /* Confetti styles */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    background-color: red;
+    opacity: 0.8;
+    z-index: 9999;
+    pointer-events: none;
+    animation: confetti-fall 3s forwards ease-out;
+  }
+  @keyframes confetti-fall {
+    0% {
+      transform: translateY(0) rotate(0deg);
+      opacity: 0.8;
+    }
+    100% {
+      transform: translateY(100vh) rotate(360deg);
+      opacity: 0;
+    }
+  }
 </style>
 </head>
 <body>
@@ -162,21 +183,18 @@
   const submitBtn = form.querySelector('input[type="submit"]');
   const successMsg = document.getElementById('success-message');
 
-  // Form fields
   const nameInput = form.name;
   const emailInput = form.email;
   const phoneInput = form.phone;
   const interestSelect = form.interest;
   const messageInput = form.message;
 
-  // Error message divs
   const nameError = document.getElementById('name-error');
   const emailError = document.getElementById('email-error');
   const phoneError = document.getElementById('phone-error');
   const interestError = document.getElementById('interest-error');
   const charCount = document.getElementById('charCount');
 
-  // Show/hide form with animation
   joinBtn.addEventListener('click', () => {
     if (!formContainer.classList.contains('visible')) {
       formContainer.classList.add('visible');
@@ -195,7 +213,6 @@
     }
   });
 
-  // Validation helpers
   function validateName() {
     if (nameInput.value.trim().length < 3) {
       nameError.style.display = 'block';
@@ -249,7 +266,6 @@
     charCount.textContent = `${len} / 500`;
   }
 
-  // Enable submit if all required fields valid
   function checkFormValidity() {
     if (
       validateName() &&
@@ -265,7 +281,6 @@
     }
   }
 
-  // Event listeners for live validation
   nameInput.addEventListener('input', () => {
     validateName();
     checkFormValidity();
@@ -290,7 +305,32 @@
     updateCharCount();
   });
 
-  // Handle form submission
+  // Confetti creation function
+  function createConfettiPiece() {
+    const colors = ['#f44336', '#ffeb3b', '#2196f3', '#4caf50', '#ff9800', '#9c27b0', '#00bcd4'];
+    const confetti = document.createElement('div');
+    confetti.classList.add('confetti-piece');
+    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+    confetti.style.left = Math.random() * 100 + 'vw';
+    confetti.style.top = '-10px';
+    confetti.style.width = confetti.style.height = (5 + Math.random() * 10) + 'px';
+    confetti.style.animationDuration = (2 + Math.random() * 2) + 's';
+    confetti.style.opacity = Math.random() + 0.7;
+
+    document.body.appendChild(confetti);
+
+    setTimeout(() => {
+      confetti.remove();
+    }, 4000);
+  }
+
+  function celebrate() {
+    // Create 100 confetti pieces quickly
+    for (let i = 0; i < 100; i++) {
+      setTimeout(createConfettiPiece, i * 10);
+    }
+  }
+
   form.addEventListener('submit', (e) => {
     e.preventDefault();
 
@@ -300,11 +340,10 @@
       validatePhone() &&
       validateInterest()
     ) {
-      // Here you would send data to your backend or email service
-      // For demo, show success message
       form.style.display = 'none';
       successMsg.style.display = 'block';
       joinBtn.textContent = 'Join With Us';
+      celebrate();
     } else {
       checkFormValidity();
     }
