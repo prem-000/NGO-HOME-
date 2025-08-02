@@ -1,3 +1,4 @@
+/* Base Styles */
 * {
   margin: 0;
   padding: 0;
@@ -8,6 +9,8 @@ body {
   font-family: 'Roboto', sans-serif;
   background: #f9f9f9;
   color: #333;
+  font-size: 17px; /* base font */
+  line-height: 1.5;
 }
 
 header {
@@ -94,6 +97,7 @@ nav {
   transition: background-color 0.3s;
   display: inline-block;
   border: none;
+  cursor: pointer;
 }
 
 .btn:hover {
@@ -195,25 +199,6 @@ section {
   border-radius: 10px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
-
-/* Responsive layout */
-@media (max-width: 768px) {
-  .about-container {
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-  }
-
-  .about-text, .about-images {
-    max-width: 90%;
-  }
-
-  .about-text ul {
-    padding-left: 0;
-    list-style-position: inside;
-  }
-}
-
 
 .projects {
   background: #f4f4f4;
@@ -324,6 +309,7 @@ section {
   padding: 10px;
   border: none;
   border-radius: 5px;
+  cursor: pointer;
 }
 
 .contact button:hover {
@@ -344,6 +330,8 @@ footer a {
 }
 
 /* Responsive */
+
+/* For tablets and small devices */
 @media (max-width: 768px) {
   .about-container {
     flex-direction: column;
@@ -368,5 +356,53 @@ footer a {
 
   .project-card {
     width: 90%;
+  }
+}
+
+/* Large screens (Windows desktops, laptops) */
+@media (min-width: 1024px) {
+  .about-container,
+  .project-grid {
+    max-width: 1200px;
+    margin: auto;
+  }
+
+  body {
+    font-size: 18px; /* slightly larger for desktops */
+  }
+
+  /* You can add more desktop-specific tweaks here */
+}
+
+/* OnePlus and similar high-density mobiles */
+/* Target devices approx 360-411px width, pixel ratio 3+ */
+@media only screen 
+  and (min-device-width: 360px) 
+  and (max-device-width: 411px) 
+  and (-webkit-min-device-pixel-ratio: 3),
+  only screen and (max-width: 480px) {
+
+  body {
+    font-size: 16px;
+  }
+
+  section,
+  .form-container {
+    padding: 20px 10px;
+  }
+
+  .btn {
+    padding: 14px 28px;
+    font-size: 1.1em;
+  }
+
+  /* Stack navbar vertically for easier tapping */
+  .navbar ul {
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .navbar li {
+    margin-left: 0;
   }
 }
