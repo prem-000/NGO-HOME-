@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Dynamic Get Involved Form - Helping Hands NGO</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #fff;
+    color: #333;
+    padding: 40px 20px;
+    text-align: center;
+  }
+  h2 {
+    color: #2e8b57;
+    font-size: 2.5em;
+    margin-bottom: 20px;
+  }
+  p {
+    font-size: 1.1em;
+    margin-bottom: 30px;
+  }
+  .btn {
+    background-color: #3cb371;
+    color: white;
+    padding: 15px 30px;
+    border: none;
+    border-radius: 6px;
+    font-size: 1.2em;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    margin-bottom: 40px;
+  }
+  .btn:hover:not(:disabled) {
+    background-color: #276f49;
+  }
+  #form-container {
+    display: none;
+    max-width: 600px;
+    margin: 0 auto;
+    text-align: left;
+    box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+    padding: 30px;
+    border-radius: 10px;
+    background-color: #f9f9f9;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  #form-container.visible {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+  }
+  #form-container h3 {
+    color: #2e8b57;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: bold;
+    margin-top: 15px;
+  }
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 10px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 1em;
+    resize: vertical;
+    box-sizing: border-box;
+  }
+  textarea {
+    min-height: 100px;
+  }
+  input[type="submit"]:disabled {
+    background-color: #a3c9a5;
+    cursor: not-allowed;
+  }
+  input[type="submit"] {
+    margin-top: 25px;
+    width: 100%;
+    font-weight: bold;
+  }
+  .error-msg {
+    color: #cc0000;
+    font-size: 0.9em;
+    margin-top: 4px;
+    display: none;
+  }
+  .char-count {
+    font-size: 0.9em;
+    color: #666;
+    text-align: right;
+    margin-top: 3px;
+  }
+  #success-message {
+    display: none;
+    margin-top: 20px;
+    color: green;
+    font-weight: bold;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<h2>Get Involved</h2>
+<p>We welcome passionate individuals to volunteer and support our cause.</p>
+
+<button class="btn" id="joinBtn">Join With Us</button>
+
+<div id="form-container" aria-live="polite">
+  <h3>Volunteer Registration Form</h3>
+
+  <form id="volunteerForm" novalidate>
+    <label for="name">Full Name *</label>
+    <input type="text" id="name" name="name" placeholder="Your full name" required aria-describedby="name-error" />
+    <div id="name-error" class="error-msg">Please enter your full name.</div>
+
+    <label for="email">Email Address *</label>
+    <input type="email" id="email" name="email" placeholder="you@example.com" required aria-describedby="email-error" />
+    <div id="email-error" class="error-msg">Please enter a valid email address.</div>
+
+    <label for="phone">Phone Number *</label>
+    <input type="tel" id="phone" name="phone" placeholder="+91 98765 43210" pattern="^[0-9+ ]{7,15}$" required aria-describedby="phone-error" />
+    <div id="phone-error" class="error-msg">Please enter a valid phone number.</div>
+
+    <label for="interest">Area of Interest *</label>
+    <select id="interest" name="interest" required aria-describedby="interest-error">
+      <option value="" disabled selected>Select one</option>
+      <option value="Education">Education</option>
+      <option value="Health">Health</option>
+      <option value="Food Relief">Food Relief</option>
+      <option value="Environment">Environment</option>
+      <option value="Fundraising">Fundraising</option>
+      <option value="Other">Other</option>
+    </select>
+    <div id="interest-error" class="error-msg">Please select an area of interest.</div>
+
+    <label for="message">Message (optional)</label>
+    <textarea id="message" name="message" placeholder="Tell us more about you or your motivation" maxlength="500"></textarea>
+    <div class="char-count" id="charCount">0 / 500</div>
+
+    <input type="submit" value="Submit" class="btn" disabled aria-disabled="true" />
+  </form>
+
+  <div id="success-message" role="alert" aria-live="assertive">Thank you for registering! We will get in touch with you soon.</div>
+</div>
+
+<script>
+  const joinBtn = document.getElementById('joinBtn');
+  const formContainer = document.getElementById('form-container');
+  const form = document.getElementById('volunteerForm');
+  const submitBtn = form.querySelector('input[type="submit"]');
+  const successMsg = document.getElementById('success-message');
+
+  // Form fields
+  const nameInput = form.name;
+  const emailInput = form.email;
+  const phoneInput = form.phone;
+  const interestSelect = form.interest;
+  const messageInput = form.message;
+
+  // Error message divs
+  const nameError = document.getElementById('name-error');
+  const emailError = document.getElementById('email-error');
+  const phoneError = document.getElementById('phone-error');
+  const interestError = document.getElementById('interest-error');
+  const charCount = document.getElementById('charCount');
+
+  // Show/hide form with animation
+  joinBtn.addEventListener('click', () => {
+    if (!formContainer.classList.contains('visible')) {
+      formContainer.classList.add('visible');
+      joinBtn.textContent = 'Hide Form';
+      formContainer.scrollIntoView({ behavior: 'smooth' });
+    } else {
+      formContainer.classList.remove('visible');
+      joinBtn.textContent = 'Join With Us';
+      successMsg.style.display = 'none';
+      form.style.display = 'block';
+      form.reset();
+      submitBtn.disabled = true;
+      submitBtn.setAttribute('aria-disabled', 'true');
+      hideAllErrors();
+      charCount.textContent = '0 / 500';
+    }
+  });
+
+  // Validation helpers
+  function validateName() {
+    if (nameInput.value.trim().length < 3) {
+      nameError.style.display = 'block';
+      return false;
+    } else {
+      nameError.style.display = 'none';
+      return true;
+    }
+  }
+
+  function validateEmail() {
+    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!re.test(emailInput.value.trim())) {
+      emailError.style.display = 'block';
+      return false;
+    } else {
+      emailError.style.display = 'none';
+      return true;
+    }
+  }
+
+  function validatePhone() {
+    const re = /^[0-9+ ]{7,15}$/;
+    if (!re.test(phoneInput.value.trim())) {
+      phoneError.style.display = 'block';
+      return false;
+    } else {
+      phoneError.style.display = 'none';
+      return true;
+    }
+  }
+
+  function validateInterest() {
+    if (!interestSelect.value) {
+      interestError.style.display = 'block';
+      return false;
+    } else {
+      interestError.style.display = 'none';
+      return true;
+    }
+  }
+
+  function hideAllErrors() {
+    [nameError, emailError, phoneError, interestError].forEach(err => {
+      err.style.display = 'none';
+    });
+  }
+
+  function updateCharCount() {
+    const len = messageInput.value.length;
+    charCount.textContent = `${len} / 500`;
+  }
+
+  // Enable submit if all required fields valid
+  function checkFormValidity() {
+    if (
+      validateName() &&
+      validateEmail() &&
+      validatePhone() &&
+      validateInterest()
+    ) {
+      submitBtn.disabled = false;
+      submitBtn.removeAttribute('aria-disabled');
+    } else {
+      submitBtn.disabled = true;
+      submitBtn.setAttribute('aria-disabled', 'true');
+    }
+  }
+
+  // Event listeners for live validation
+  nameInput.addEventListener('input', () => {
+    validateName();
+    checkFormValidity();
+  });
+
+  emailInput.addEventListener('input', () => {
+    validateEmail();
+    checkFormValidity();
+  });
+
+  phoneInput.addEventListener('input', () => {
+    validatePhone();
+    checkFormValidity();
+  });
+
+  interestSelect.addEventListener('change', () => {
+    validateInterest();
+    checkFormValidity();
+  });
+
+  messageInput.addEventListener('input', () => {
+    updateCharCount();
+  });
+
+  // Handle form submission
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+
+    if (
+      validateName() &&
+      validateEmail() &&
+      validatePhone() &&
+      validateInterest()
+    ) {
+      // Here you would send data to your backend or email service
+      // For demo, show success message
+      form.style.display = 'none';
+      successMsg.style.display = 'block';
+      joinBtn.textContent = 'Join With Us';
+    } else {
+      checkFormValidity();
+    }
+  });
+</script>
+
+</body>
+</html>
